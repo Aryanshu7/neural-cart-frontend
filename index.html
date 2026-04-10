@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Neural Cart</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body {
+  margin:0;
+  font-family: Arial;
+  background:#0f172a;
+  color:white;
+  text-align:center;
+}
+
+h1 {
+  padding:15px;
+}
+
+.container {
+  padding:20px;
+}
+
+button {
+  padding:10px 20px;
+  background:#38bdf8;
+  border:none;
+  border-radius:8px;
+  cursor:pointer;
+  margin-top:10px;
+}
+
+.card {
+  background:#1e293b;
+  padding:15px;
+  margin:10px;
+  border-radius:10px;
+}
+
+#cart {
+  margin-top:20px;
+}
+</style>
+</head>
+
+<body>
+
+<h1>🧠 Neural Cart</h1>
+
+<div class="container">
+
+<input type="file" id="image">
+
+<br>
+<button onclick="scan()">Scan Item</button>
+
+<div id="result" class="card"></div>
+
+<div id="cart" class="card">
+<h3>🛒 Cart</h3>
+<div id="items"></div>
+<h3 id="total">Total: ₹0</h3>
+</div>
+
+<div id="suggestions" class="card"></div>
+
+</div>
+
+<script>
+
+let total = 0;
+let cart = {};
+
+// Fake AI items
+const products = [
+  {name:"maggie", price:14},
+  {name:"oreo", price:30},
+  {name:"lays", price:20},
+  {name:"soap", price:25},
+  {name:"cocacola", price:40}
+];
+
+// Suggestions
+const suggestions = {
+  maggie:["cocacola","lays"],
+  oreo:["cocacola"],
+  lays:["cocacola"]
+};
+
+// Voice
+function speak(text){
+  let msg = new SpeechSynthesisUtterance(text);
+  speechSynthesis.speak(msg);
+}
+
+// Scan function
+function scan(){
+
+  const item = products[Math.floor(Math.random()*products.length)];
+  const confidence = (Math.random()*0.2 + 0.8).toFixed(2);
+
+  document.getElementById("result").innerHTML =
+    `<h2>${item.name.toUpperCase()}</h2>
+     <p>Confidence: ${confidence}</p>`;
+
+  // Auto add
+  if(!cart[item.name]) cart[item.name]=0;
+  cart[item.name]++;
+
+  speak(item.name + " added to cart");
+
+  updateCart();
+  showSuggestions(item.name);
+}
+
+// Update cart
+function updateCart(){
+  let html="";
+  total=0;
+
+  for(let item in cart){
+    let price = products.find(p=>p.name==item).price;
+    let qty = cart[item];
+    let t = price * qty;
+    total += t;
+
+    html += `<p>${item} x${qty} = ₹${t}</p>`;
+  }
+
+  document.getElementById("items").innerHTML = html;
+  document.getElementById("total").innerText = "Total: ₹"+total;
+}
+
+// Suggestions
+function showSuggestions(item){
+  let html="<h3>🧠 Suggestions</h3>";
+
+  if(suggestions[item]){
+    suggestions[item].forEach(s=>{
+      if(!cart[s]){
+        html += `<p>👉 People also buy: ${s}</p>`;
+      }
+    });
+  }
+
+  document.getElementById("suggestions").innerHTML = html;
+}
+
+</script>
+
+</body>
+</html>
